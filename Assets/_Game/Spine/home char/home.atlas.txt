@@ -1,0 +1,34 @@
+
+home.png
+size: 1403,775
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Layer 1
+  rotate: true
+  xy: 2, 2
+  size: 106, 142
+  orig: 108, 144
+  offset: 1, 1
+  index: -1
+Layer 5
+  rotate: true
+  xy: 2, 110
+  size: 663, 776
+  orig: 666, 780
+  offset: 2, 2
+  index: -1
+eye
+  rotate: false
+  xy: 146, 55
+  size: 262, 53
+  orig: 264, 55
+  offset: 1, 1
+  index: -1
+meow 1
+  rotate: false
+  xy: 780, 12
+  size: 621, 761
+  orig: 621, 762
+  offset: 0, 1
+  index: -1
