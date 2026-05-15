@@ -13,7 +13,6 @@ public class GameManager : Singleton<GameManager>
 
     [Header("Heart")]
     [SerializeField] private int maxHeart = 3;
-    private PanelLoading loadingPanel;
     private int currentHeart;
     private int movingLineCount = 0;
     private bool winTriggered = false;
@@ -45,28 +44,6 @@ public class GameManager : Singleton<GameManager>
     public bool IsRevivePromptOpen { get; private set; }
     private const string PREF_BOOT_TUTORIAL_DONE = "BOOT_TUTORIAL_DONE";
 
-        public void SetLoading(bool v)
-    {
-        IsLoadingLevel = v;
-
-        if (v)
-        {
-            loadingPanel = UIManager.Instance.OpenUI<PanelLoading>();
-
-            // Đưa lên top ngay
-            BringLoadingToFront();
-
-            // Và đưa lên top lại ở cuối frame (đề phòng UI khác mở sau đó)
-            StartCoroutine(BringLoadingToFrontEndOfFrame());
-        }
-        else
-        {
-            UIManager.Instance.CloseUIDirectly<PanelLoading>();
-            loadingPanel = null;
-        }
-    }
-
-
     [Header("Boot Loading")]
     [SerializeField] private float bootLoadingSeconds = 10f;
     private float dailyReturnDelay = 0f;
@@ -91,9 +68,7 @@ public class GameManager : Singleton<GameManager>
         //booted = true;
 
         //StartCoroutine(BootRoutine());
-        UIManager.Instance.OpenUI<PanelLoading>();
-        StartCoroutine(OffPanel());
-
+        StartCoroutine(PlayInitialCameraZoomCR());
     }
 
     public bool IsBootTutorialDone()
@@ -112,6 +87,15 @@ public class GameManager : Singleton<GameManager>
         yield return new WaitForSeconds(5.0f);
 
         UIManager.Instance.CloseUIDirectly<PanelLoading>();
+    }
+
+    IEnumerator PlayInitialCameraZoomCR()
+    {
+        yield return null;
+
+        var camZoom = Camera.main != null ? Camera.main.GetComponent<CameraZoomController>() : null;
+        if (camZoom != null)
+            yield return camZoom.PlayCurrentSceneBoardCR(returnToOriginAfter: false);
     }
 
     public void SetBootTutorial(bool on)
@@ -197,10 +181,6 @@ public class GameManager : Singleton<GameManager>
         if (!BootTutorialActive)
             UIManager.Instance.OpenUI<PanelGamePlay>();
 
-        // ZOOM IN
-        var camZoom = Camera.main?.GetComponent<CameraZoomController>();
-        camZoom?.ZoomFromOverviewToGameplayCR();
-
         Debug.Log("[GameState] GamePlay");
     }
 
@@ -255,28 +235,9 @@ public class GameManager : Singleton<GameManager>
     // ===================== HEART LOGIC =====================
     public void LoseHeart()
     {
-        if (currentState != GameState.GamePlay) return;
-        if (IsRevivePromptOpen) return;
-
-        currentHeart = Mathf.Max(0, currentHeart - 1);
+        currentHeart = Mathf.Max(maxHeart, currentHeart);
         OnHeartChanged?.Invoke(currentHeart, maxHeart);
-
-        // HapticFeedback.MediumFeedback();
-
-        Debug.Log($"Heart left: {currentHeart}");
-
-        if (currentHeart > 0)
-            return;
-
-        if (CanOfferRevive())
-        {
-            OpenRevivePanel();
-            return;
-        }
-
-        if (currentHeart <= 0)
-        ChangeState(GameState.Fail);
-}
+    }
 
     public void AcceptRevive()
     {
@@ -317,7 +278,7 @@ public class GameManager : Singleton<GameManager>
 
         if (IsLoadingLevel) return;
 
-        if (currentState == GameState.GamePlay && currentHeart > 0 && activeLineCount == 0)
+        if (currentState == GameState.GamePlay && activeLineCount == 0)
         {
             winTriggered = true;
             ChangeState(GameState.Win);
@@ -388,22 +349,8 @@ public class GameManager : Singleton<GameManager>
         returnHomeCR = null;
     }
 
-     public void BringLoadingToFront()
-    {
-        if (loadingPanel == null) return;
-
-        // Đưa lên top theo sibling
-        loadingPanel.transform.SetAsLastSibling();
-
-        // Nếu PanelLoading có Canvas override sorting thì cũng set 
-        var c = loadingPanel.GetComponent<Canvas>();
-        if (c != null && c.overrideSorting)
-            c.sortingOrder = 9999;
-    }
-
     private IEnumerator ReturnHomeAfterTutorialCR()
     {
-        SetLoading(true);
 
         CloseRevivePanel();
         UIManager.Instance.CloseUIDirectly<PanelWin>();
@@ -430,8 +377,6 @@ public class GameManager : Singleton<GameManager>
         if (tab != null) tab.RefreshAfterUIOpened();
 
         UIManager.Instance.CloseUIDirectly<PanelCalendar>();
-
-        SetLoading(false);
     }
 
     IEnumerator WaitWin()
@@ -516,7 +461,6 @@ public class GameManager : Singleton<GameManager>
         if (currentState != GameState.GamePlay) return;
         if (IsLoadingLevel) return;
         if (winTriggered) return;
-        if (currentHeart <= 0) return;
 
         if (line != null)
             lastMovedLineColor = line.VisualColor;
@@ -539,7 +483,6 @@ public class GameManager : Singleton<GameManager>
     private IEnumerator BringLoadingToFrontEndOfFrame()
     {
         yield return null; 
-        BringLoadingToFront();
     }
 
     private void ReturnHomeFromDailyImmediate()

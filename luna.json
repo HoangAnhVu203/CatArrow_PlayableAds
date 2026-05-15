@@ -1731,10 +1731,6 @@
                 "excluded": true
             },
             {
-                "name": "UnityEngine.Physics",
-                "excluded": true
-            },
-            {
                 "name": "UnityEngine.Plane",
                 "excluded": true
             },
@@ -1831,15 +1827,7 @@
                 "excluded": true
             },
             {
-                "name": "UnityEngine.Resolution",
-                "excluded": true
-            },
-            {
                 "name": "UnityEngine.RootMotionData",
-                "excluded": true
-            },
-            {
-                "name": "UnityEngine.Screen",
                 "excluded": true
             },
             {
@@ -2144,10 +2132,6 @@
             },
             {
                 "name": "UnityEngine.U2D.SpriteAtlas",
-                "excluded": true
-            },
-            {
-                "name": "UnityEngine.WaitForSecondsRealtime",
                 "excluded": true
             },
             {
@@ -7307,10 +7291,6 @@
                 "excluded": true
             },
             {
-                "name": "GridManager.DotAnimData",
-                "excluded": true
-            },
-            {
                 "name": "GridManagerExtensions",
                 "excluded": true
             },
@@ -7740,7 +7720,7 @@
             },
             {
                 "name": "LevelManager.LevelMode",
-                "excluded": true
+                "excluded": false
             },
             {
                 "name": "MonthlyArtConfig.MonthArt",
@@ -7836,7 +7816,7 @@
             },
             {
                 "name": "PanelWhite",
-                "excluded": true
+                "excluded": false
             },
             {
                 "name": "PanelWin",
@@ -16446,7 +16426,7 @@
                     },
                     {
                         "name": "Reset",
-                        "excluded": true
+                        "excluded": false
                     }
                 ]
             },
@@ -16814,7 +16794,7 @@
                     },
                     {
                         "name": "value#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "value#set",
@@ -16934,7 +16914,7 @@
                     },
                     {
                         "name": "Exp",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "PingPong",
@@ -16998,7 +16978,7 @@
                     },
                     {
                         "name": "LinearToGammaSpace",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "MoveTowardsAngle",
@@ -17294,7 +17274,7 @@
                     },
                     {
                         "name": "position#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "position#set",
@@ -17306,7 +17286,7 @@
                     },
                     {
                         "name": "size#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "size#set",
@@ -18488,7 +18468,7 @@
                     },
                     {
                         "name": "timeScale#set",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "smoothDeltaTime#get",
@@ -19082,7 +19062,7 @@
                     },
                     {
                         "name": "Cancel",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "Update",
@@ -19476,11 +19456,11 @@
                     },
                     {
                         "name": "width#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "height#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "filterMode#get",
@@ -19650,7 +19630,7 @@
                     },
                     {
                         "name": "HasProperty$1",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "HasProperty",
@@ -19706,7 +19686,7 @@
                     },
                     {
                         "name": "GetColor$1",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "GetColor",
@@ -21214,7 +21194,7 @@
                     },
                     {
                         "name": "bounds#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "sharedMaterial#get",
@@ -21476,7 +21456,7 @@
                     },
                     {
                         "name": "orthographicSize#set",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "orthographic#get",
@@ -22094,7 +22074,7 @@
                     },
                     {
                         "name": "sharedMaterial#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "sharedMaterial#set",
@@ -22134,7 +22114,7 @@
                     },
                     {
                         "name": "bounds#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "sortingOrder#get",
@@ -28746,7 +28726,7 @@
                     },
                     {
                         "name": "PlayWinDotWave",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "ClearRuntimeDots",
@@ -28754,11 +28734,11 @@
                     },
                     {
                         "name": "PlayWinDotWaveCR",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "CollectDotAnimData",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "ResetAllDotScales",
@@ -28766,7 +28746,7 @@
                     },
                     {
                         "name": "ApplyDotColor",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "GetBoardCenterWorld",
@@ -28848,7 +28828,7 @@
                     },
                     {
                         "name": "VisualColor#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "Awake",
@@ -28908,7 +28888,7 @@
                     },
                     {
                         "name": "GetVisualColor",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "MoveRoutine",
@@ -28916,7 +28896,7 @@
                     },
                     {
                         "name": "ReturnRoutine",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "GetDesiredSpeed",
@@ -29057,6 +29037,38 @@
                     {
                         "name": "ClearBlockedOutlineOnly",
                         "excluded": false
+                    },
+                    {
+                        "name": "SegmentDistanceSq",
+                        "excluded": false
+                    },
+                    {
+                        "name": "SegmentsIntersect",
+                        "excluded": false
+                    },
+                    {
+                        "name": "IsPointOnSegment",
+                        "excluded": false
+                    },
+                    {
+                        "name": "PointSegmentDistanceSq",
+                        "excluded": false
+                    },
+                    {
+                        "name": "Cross",
+                        "excluded": false
+                    },
+                    {
+                        "name": "HandleBlockedMove",
+                        "excluded": false
+                    },
+                    {
+                        "name": "IsBlockedByOtherLineGeometry",
+                        "excluded": false
+                    },
+                    {
+                        "name": "GetCenterWorldAtNormalized",
+                        "excluded": true
                     }
                 ]
             },
@@ -29992,7 +30004,7 @@
                     },
                     {
                         "name": "Dispose",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "Complete",
@@ -32239,10 +32251,6 @@
                         "excluded": true
                     },
                     {
-                        "name": "SetLoading",
-                        "excluded": true
-                    },
-                    {
                         "name": "Awake",
                         "excluded": false
                     },
@@ -32272,7 +32280,7 @@
                     },
                     {
                         "name": "ChangeState",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "EnterGamePlay",
@@ -32280,7 +32288,7 @@
                     },
                     {
                         "name": "EnterWin",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "EnterFail",
@@ -32347,10 +32355,6 @@
                         "excluded": true
                     },
                     {
-                        "name": "BringLoadingToFront",
-                        "excluded": true
-                    },
-                    {
                         "name": "ReturnHomeAfterTutorialCR",
                         "excluded": true
                     },
@@ -32360,11 +32364,11 @@
                     },
                     {
                         "name": "PlayWinSequence",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "EnterWinCR",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "NotifyLineStartMove",
@@ -32392,7 +32396,11 @@
                     },
                     {
                         "name": "CloseRevivePanel",
-                        "excluded": true
+                        "excluded": false
+                    },
+                    {
+                        "name": "PlayInitialCameraZoomCR",
+                        "excluded": false
                     }
                 ]
             },
@@ -32410,7 +32418,7 @@
                     },
                     {
                         "name": "CurrentMode#get",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "CurrentLevelNumber#get",
@@ -36704,31 +36712,31 @@
                     },
                     {
                         "name": "OnEnable",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "Start",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "Lock",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "Update",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "ApplyZoomOnly",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "ApplyCameraFollowOnly",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "ApplyInertia",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "SetupZoomLimits",
@@ -36736,11 +36744,11 @@
                     },
                     {
                         "name": "HandleZoom",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "GetAnyPointerPos",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "ZoomToFitPanArea",
@@ -36752,23 +36760,23 @@
                     },
                     {
                         "name": "BeginDrag",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "Drag",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "ScreenDeltaToWorldDelta",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "EndDrag",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "IsPointerBlockedByUI",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "IsPointerBlockedByWorld",
@@ -36776,7 +36784,7 @@
                     },
                     {
                         "name": "ClampCamToStart",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "Recenter",
@@ -36788,7 +36796,7 @@
                     },
                     {
                         "name": "SyncToCurrentCameraAsOrigin",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "SetTargetPosition",
@@ -36818,7 +36826,7 @@
                     },
                     {
                         "name": "CaptureOriginIfNeeded",
-                        "excluded": true
+                        "excluded": false
                     },
                     {
                         "name": "SnapToOverviewOf",
@@ -36843,6 +36851,38 @@
                     {
                         "name": "PlayZoomSequence",
                         "excluded": true
+                    },
+                    {
+                        "name": "EncapsulateBounds$1",
+                        "excluded": false
+                    },
+                    {
+                        "name": "EncapsulateBounds",
+                        "excluded": false
+                    },
+                    {
+                        "name": "CalculateOverview$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CalculateOverview",
+                        "excluded": false
+                    },
+                    {
+                        "name": "PlayFullBoardThenGameplayCR",
+                        "excluded": true
+                    },
+                    {
+                        "name": "PlayCurrentSceneBoardCR",
+                        "excluded": false
+                    },
+                    {
+                        "name": "TryGetCurrentBoardBounds",
+                        "excluded": false
+                    },
+                    {
+                        "name": "AnimateCameraCR",
+                        "excluded": false
                     }
                 ]
             },
@@ -36864,7 +36904,7 @@
                     },
                     {
                         "name": "PlayParticlesSequence",
-                        "excluded": true
+                        "excluded": false
                     }
                 ]
             },
@@ -36890,7 +36930,7 @@
                     },
                     {
                         "name": "TriggerAction",
-                        "excluded": true
+                        "excluded": false
                     }
                 ]
             },
@@ -37079,6 +37119,416 @@
                     {
                         "name": "OnNoClick",
                         "excluded": true
+                    }
+                ]
+            },
+            {
+                "className": "UnityEngine.Physics",
+                "staticMethods": [],
+                "instanceMethods": [
+                    {
+                        "name": "World#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "gravity#get",
+                        "excluded": false
+                    },
+                    {
+                        "name": "gravity#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autoSyncTransforms#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autoSyncTransforms#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autoSimulation#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autoSimulation#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "init",
+                        "excluded": false
+                    },
+                    {
+                        "name": "IgnoreCollision",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Simulate",
+                        "excluded": true
+                    },
+                    {
+                        "name": "IgnoreLayerCollision",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Raycast$2",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Raycast$3",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Raycast",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Raycast$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "RaycastAll",
+                        "excluded": true
+                    },
+                    {
+                        "name": "RaycastAll$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "RaycastAll$2",
+                        "excluded": true
+                    },
+                    {
+                        "name": "RaycastNonAlloc$2",
+                        "excluded": true
+                    },
+                    {
+                        "name": "RaycastNonAlloc$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "RaycastNonAlloc",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Linecast",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Linecast$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Linecast$4",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Linecast$3",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Linecast$2",
+                        "excluded": true
+                    },
+                    {
+                        "name": "Linecast$5",
+                        "excluded": true
+                    },
+                    {
+                        "name": "SphereCast$2",
+                        "excluded": true
+                    },
+                    {
+                        "name": "SphereCast",
+                        "excluded": true
+                    },
+                    {
+                        "name": "SphereCast$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "SphereCastAll$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "SphereCastAll",
+                        "excluded": true
+                    },
+                    {
+                        "name": "SphereCastNonAlloc$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "SphereCastNonAlloc",
+                        "excluded": true
+                    },
+                    {
+                        "name": "OverlapSphere",
+                        "excluded": true
+                    },
+                    {
+                        "name": "OverlapSphereNonAlloc",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CheckSphere",
+                        "excluded": true
+                    },
+                    {
+                        "name": "BoxCast",
+                        "excluded": true
+                    },
+                    {
+                        "name": "BoxCast$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "BoxCast$2",
+                        "excluded": true
+                    },
+                    {
+                        "name": "BoxCast$3",
+                        "excluded": true
+                    },
+                    {
+                        "name": "BoxCastAll",
+                        "excluded": true
+                    },
+                    {
+                        "name": "BoxCastAll$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "BoxCastNonAlloc",
+                        "excluded": true
+                    },
+                    {
+                        "name": "BoxCastNonAlloc$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "OverlapBox",
+                        "excluded": true
+                    },
+                    {
+                        "name": "OverlapBox$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "OverlapBoxNonAlloc",
+                        "excluded": true
+                    },
+                    {
+                        "name": "OverlapBoxNonAlloc$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CheckBox",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CheckBox$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CapsuleCast",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CapsuleCast$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CapsuleCastAll",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CapsuleCastNonAlloc",
+                        "excluded": true
+                    },
+                    {
+                        "name": "OverlapCapsule",
+                        "excluded": true
+                    },
+                    {
+                        "name": "OverlapCapsuleNonAlloc",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CheckCapsule",
+                        "excluded": true
+                    },
+                    {
+                        "name": "ComputePenetration",
+                        "excluded": true
+                    },
+                    {
+                        "name": "RaycastInternal$1",
+                        "excluded": true
+                    },
+                    {
+                        "name": "RaycastInternal",
+                        "excluded": true
+                    },
+                    {
+                        "name": "GenerateCapsule",
+                        "excluded": true
+                    },
+                    {
+                        "name": "CapRaycastDistance",
+                        "excluded": true
+                    },
+                    {
+                        "name": "ShouldHitTriggers",
+                        "excluded": true
+                    }
+                ]
+            },
+            {
+                "className": "GridManager.DotAnimData",
+                "staticMethods": [],
+                "instanceMethods": [
+                    {
+                        "name": "init",
+                        "excluded": false
+                    }
+                ]
+            },
+            {
+                "className": "UnityEngine.Resolution",
+                "staticMethods": [],
+                "instanceMethods": [
+                    {
+                        "name": "getDefaultValue",
+                        "excluded": true
+                    },
+                    {
+                        "name": "ctor",
+                        "excluded": false
+                    },
+                    {
+                        "name": "getHashCode",
+                        "excluded": true
+                    },
+                    {
+                        "name": "equals",
+                        "excluded": true
+                    },
+                    {
+                        "name": "$clone",
+                        "excluded": true
+                    }
+                ]
+            },
+            {
+                "className": "UnityEngine.Screen",
+                "staticMethods": [],
+                "instanceMethods": [
+                    {
+                        "name": "width#get",
+                        "excluded": false
+                    },
+                    {
+                        "name": "height#get",
+                        "excluded": false
+                    },
+                    {
+                        "name": "safeArea#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "currentResolution#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "fullScreen#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "fullScreen#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "dpi#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "dpi#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "orientation#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "orientation#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "sleepTimeout#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "sleepTimeout#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autorotateToLandscapeLeft#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autorotateToLandscapeLeft#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autorotateToLandscapeRight#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autorotateToLandscapeRight#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autorotateToPortrait#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autorotateToPortrait#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autorotateToPortraitUpsideDown#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "autorotateToPortraitUpsideDown#set",
+                        "excluded": true
+                    },
+                    {
+                        "name": "init",
+                        "excluded": false
+                    }
+                ]
+            },
+            {
+                "className": "UnityEngine.WaitForSecondsRealtime",
+                "staticMethods": [],
+                "instanceMethods": [
+                    {
+                        "name": "keepWaiting#get",
+                        "excluded": true
+                    },
+                    {
+                        "name": "ctor",
+                        "excluded": false
+                    },
+                    {
+                        "name": "Update",
+                        "excluded": false
+                    },
+                    {
+                        "name": "Reset",
+                        "excluded": false
                     }
                 ]
             }

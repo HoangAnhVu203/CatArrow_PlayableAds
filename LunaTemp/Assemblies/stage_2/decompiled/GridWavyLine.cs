@@ -344,16 +344,18 @@ public class GridWavyLine : MonoBehaviour
 			if (blockIfAhead && IsBlockedStep(movingOffset, nextOffset))
 			{
 				endedByBlock = true;
-				if (returnToStartOnBlock)
+				movingOffset = Mathf.Max(movingOffset, nextOffset);
+				Rebuild();
+				if (returnCR != null)
 				{
-					if (returnCR != null)
-					{
-						StopCoroutine(returnCR);
-					}
-					returnCR = StartCoroutine(ReturnRoutine(movingOffset, 0f));
-					yield return returnCR;
+					StopCoroutine(returnCR);
 				}
-				break;
+				returnCR = StartCoroutine(ReturnRoutine(movingOffset, movingOffsetStart));
+				yield return returnCR;
+				isMoving = false;
+				currentMoveSpeed = 0f;
+				returnCR = null;
+				yield break;
 			}
 			movingOffset = nextOffset;
 			Rebuild();
@@ -904,9 +906,15 @@ public class GridWavyLine : MonoBehaviour
 		ContactFilter2D filter = default(ContactFilter2D);
 		filter.useLayerMask = true;
 		filter.layerMask = lineLayerMask;
+		if (filter.layerMask.value == 0)
+		{
+			filter.layerMask = -1;
+		}
 		filter.useTriggers = true;
 		RaycastHit2D[] hits = new RaycastHit2D[8];
-		int hitCount = Physics2D.CircleCast(p0, radius, dir, filter, hits, dist);
+		float probeDist = Mathf.Max(0.01f, probeAheadCells) * ((grid != null) ? grid.cellSize : 1f);
+		float castDist = Mathf.Max(dist, dist + probeDist);
+		int hitCount = Physics2D.CircleCast(p0, radius, dir, filter, hits, castDist);
 		for (int i = 0; i < hitCount; i++)
 		{
 			RaycastHit2D h = hits[i];

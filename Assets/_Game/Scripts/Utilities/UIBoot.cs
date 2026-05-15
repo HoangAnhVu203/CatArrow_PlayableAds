@@ -8,7 +8,7 @@ public class UIBoot : MonoBehaviour
         // Lần đầu tiên mở game -> tutorial level 0
         if (GameManager.Instance != null && !GameManager.Instance.IsBootTutorialDone())
         {
-            GameManager.Instance.SetLoading(true);
+            // GameManager.Instance.SetLoading(true);
             GameManager.Instance.SetBootTutorial(true);
 
             LevelManager.Instance.LoadBootLevel0(); // load level index 0 (không save progress

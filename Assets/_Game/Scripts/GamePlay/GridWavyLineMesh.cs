@@ -167,6 +167,7 @@ public class GridWavyLineMesh : MonoBehaviour
     List<float> cornerS;
 
     float movingOffset;
+    float movingOffsetStart;
     float currentMoveSpeed;
     float currentReturnSpeed;
     bool isMoving;
@@ -463,20 +464,7 @@ public class GridWavyLineMesh : MonoBehaviour
 
         SetBaseAnimSafe("idle2", true);
 
-        bool canMove = true;
-
         if (basePtsLocal == null || basePtsLocal.Count < 2)
-            canMove = false;
-
-        if (canMove && blockIfAhead)
-        {
-            float cs = grid.cellSize;
-            float step = Mathf.Max(0.01f, probeAheadCells) * cs;
-            bool blocked = IsBlockedStep(movingOffset, movingOffset + step);
-            if (blocked) canMove = false;
-        }
-
-        if (!canMove)
         {
             OnBlockedNowOrDuringMove();
             return;
@@ -502,6 +490,7 @@ public class GridWavyLineMesh : MonoBehaviour
         if (isMoving) return;
         if (basePtsLocal == null || basePtsLocal.Count < 2) return;
 
+        movingOffsetStart = movingOffset;
         SetBlockedOutline(false);
         DisableCollider();
         if (GameManager.Instance != null)
@@ -577,31 +566,12 @@ public class GridWavyLineMesh : MonoBehaviour
                 ? movingOffset + step
                 : Mathf.Min(movingOffset + step, targetDist);
 
-            if (blockIfAhead && Time.time >= _nextBlockCheckTime)
+            if (blockIfAhead)
             {
-                float hz = Mathf.Max(1f, blockCheckHzWhileMoving);
-                _nextBlockCheckTime = Time.time + (1f / hz);
-
                 if (IsBlockedStep(movingOffset, nextOffset))
                 {
-                    endedByBlock = true;
-
-                    SetBlockedOutline(true);
-                    PlayHeadAnim3_OnBlock();
-
-                    if (!blockedPenaltyConsumed)
-                    {
-                        blockedPenaltyConsumed = true;
-                        GameManager.Instance?.LoseHeart();
-                    }
-
-                    if (returnToStartOnBlock)
-                    {
-                        if (returnCR != null) StopCoroutine(returnCR);
-                        returnCR = StartCoroutine(ReturnRoutine(movingOffset, 0f));
-                        yield return returnCR;
-                    }
-                    break;
+                    yield return HandleBlockedMove(nextOffset);
+                    yield break;
                 }
 
             }
@@ -635,6 +605,41 @@ public class GridWavyLineMesh : MonoBehaviour
             yield return new WaitForSeconds(destroyDelay);
             Destroy(destroyRoot ? destroyRoot.gameObject : gameObject);
         }
+    }
+
+    IEnumerator HandleBlockedMove(float blockedOffset)
+    {
+        endedByBlock = true;
+
+        float visibleBlockedOffset = Mathf.Max(movingOffset, blockedOffset);
+        movingOffset = visibleBlockedOffset;
+        RebuildVisualAndCollider();
+
+        SetBlockedOutline(true);
+        PlayHeadAnim3_OnBlock();
+
+        if (!blockedPenaltyConsumed)
+        {
+            blockedPenaltyConsumed = true;
+            GameManager.Instance?.LoseHeart();
+        }
+
+        if (returnCR != null) StopCoroutine(returnCR);
+        returnCR = StartCoroutine(ReturnRoutine(visibleBlockedOffset, movingOffsetStart));
+
+        yield return null;
+        yield return returnCR;
+
+        returnCR = null;
+        isMoving = false;
+        currentMoveSpeed = 0f;
+        currentReturnSpeed = 0f;
+        tapCandidate = false;
+
+        SetBlockedOutline(false);
+        RebuildVisualAndCollider();
+        EnableCollider();
+        moveCR = null;
     }
 
     IEnumerator ReturnRoutine(float from, float to)
@@ -681,6 +686,7 @@ public class GridWavyLineMesh : MonoBehaviour
         movingOffset = to;
         currentReturnSpeed = 0f;
 
+        SetBlockedOutline(false);
         RebuildVisualAndCollider();
 
         EnableCollider();
@@ -1284,9 +1290,12 @@ public class GridWavyLineMesh : MonoBehaviour
         var filter = new ContactFilter2D();
         filter.useLayerMask = true;
         filter.layerMask = lineLayerMask;
+        if (filter.layerMask.value == 0)
+            filter.layerMask = ~0;
         filter.useTriggers = true;
 
-        int hitCount = Physics2D.CircleCast(p0, radius, dir, filter, _hitsBuf, probeDist);
+        float castDist = Mathf.Max(probeDist, dist + probeDist);
+        int hitCount = Physics2D.CircleCast(p0, radius, dir, filter, _hitsBuf, castDist);
 
         for (int i = 0; i < hitCount; i++)
         {
@@ -1296,7 +1305,121 @@ public class GridWavyLineMesh : MonoBehaviour
             if (h.collider.transform.IsChildOf(transform)) continue;
             return true;
         }
+
+        return IsBlockedByOtherLineGeometry(p0, dir, castDist, radius);
+    }
+
+    bool IsBlockedByOtherLineGeometry(Vector2 sweepStart, Vector2 dir, float castDist, float radius)
+    {
+        GridWavyLineMesh[] lines = FindObjectsOfType<GridWavyLineMesh>();
+        if (lines == null || lines.Length == 0) return false;
+
+        Vector2 sweepEnd = sweepStart + dir * castDist;
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            GridWavyLineMesh other = lines[i];
+            if (other == null || other == this) continue;
+            if (!other.isActiveAndEnabled) continue;
+            if (other.transform.IsChildOf(transform)) continue;
+
+            float combinedRadius = radius + Mathf.Max(0.01f, other.lineWidth * 0.5f);
+            float combinedRadiusSq = combinedRadius * combinedRadius;
+
+            if (other._centerWorldBuf != null && other._bufN >= 2)
+            {
+                for (int p = 1; p < other._bufN; p++)
+                {
+                    Vector2 a = other._centerWorldBuf[p - 1];
+                    Vector2 b = other._centerWorldBuf[p];
+                    if (SegmentDistanceSq(sweepStart, sweepEnd, a, b) <= combinedRadiusSq)
+                        return true;
+                }
+                continue;
+            }
+
+            if (other.basePtsLocal == null || other.cum == null || other.basePtsLocal.Count < 2)
+                continue;
+
+            float otherCellSize = other.grid != null ? other.grid.cellSize : Mathf.Max(0.01f, grid.cellSize);
+            int sampleCount = Mathf.Max(2, Mathf.CeilToInt((other.totalLen / Mathf.Max(0.01f, otherCellSize)) * other.samplesPerCell));
+            if (other.maxSampleCount > 0) sampleCount = Mathf.Min(sampleCount, other.maxSampleCount);
+
+            Vector2 prev = other.GetCenterWorldAtNormalized(0f);
+            for (int p = 1; p < sampleCount; p++)
+            {
+                float t = (float)p / (sampleCount - 1);
+                Vector2 cur = other.GetCenterWorldAtNormalized(t);
+                if (SegmentDistanceSq(sweepStart, sweepEnd, prev, cur) <= combinedRadiusSq)
+                    return true;
+                prev = cur;
+            }
+        }
+
         return false;
+    }
+
+    Vector2 GetCenterWorldAtNormalized(float t)
+    {
+        float s = Mathf.Clamp01(t) * totalLen + movingOffset;
+        Vector3 p = PointAtExtended(basePtsLocal, cum, s);
+        p = transform.TransformPoint(p);
+        return new Vector2(p.x, p.y);
+    }
+
+    static float SegmentDistanceSq(Vector2 a0, Vector2 a1, Vector2 b0, Vector2 b1)
+    {
+        if (SegmentsIntersect(a0, a1, b0, b1))
+            return 0f;
+
+        float d0 = PointSegmentDistanceSq(a0, b0, b1);
+        float d1 = PointSegmentDistanceSq(a1, b0, b1);
+        float d2 = PointSegmentDistanceSq(b0, a0, a1);
+        float d3 = PointSegmentDistanceSq(b1, a0, a1);
+        return Mathf.Min(Mathf.Min(d0, d1), Mathf.Min(d2, d3));
+    }
+
+    static bool SegmentsIntersect(Vector2 a0, Vector2 a1, Vector2 b0, Vector2 b1)
+    {
+        const float eps = 1e-6f;
+        float d1 = Cross(a1 - a0, b0 - a0);
+        float d2 = Cross(a1 - a0, b1 - a0);
+        float d3 = Cross(b1 - b0, a0 - b0);
+        float d4 = Cross(b1 - b0, a1 - b0);
+
+        if (Mathf.Abs(d1) <= eps && IsPointOnSegment(b0, a0, a1)) return true;
+        if (Mathf.Abs(d2) <= eps && IsPointOnSegment(b1, a0, a1)) return true;
+        if (Mathf.Abs(d3) <= eps && IsPointOnSegment(a0, b0, b1)) return true;
+        if (Mathf.Abs(d4) <= eps && IsPointOnSegment(a1, b0, b1)) return true;
+
+        return ((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) &&
+               ((d3 > eps && d4 < -eps) || (d3 < -eps && d4 > eps));
+    }
+
+    static bool IsPointOnSegment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        const float eps = 1e-5f;
+        return p.x >= Mathf.Min(a.x, b.x) - eps &&
+               p.x <= Mathf.Max(a.x, b.x) + eps &&
+               p.y >= Mathf.Min(a.y, b.y) - eps &&
+               p.y <= Mathf.Max(a.y, b.y) + eps;
+    }
+
+    static float PointSegmentDistanceSq(Vector2 p, Vector2 a, Vector2 b)
+    {
+        Vector2 ab = b - a;
+        float lenSq = Vector2.Dot(ab, ab);
+        if (lenSq <= 1e-8f)
+            return (p - a).sqrMagnitude;
+
+        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq);
+        Vector2 closest = a + ab * t;
+        return (p - closest).sqrMagnitude;
+    }
+
+    static float Cross(Vector2 a, Vector2 b)
+    {
+        return a.x * b.y - a.y * b.x;
     }
 
     // ===================== HELPERS =====================
@@ -1605,6 +1728,8 @@ public class GridWavyLineMesh : MonoBehaviour
         var filter = new ContactFilter2D();
         filter.useLayerMask = true;
         filter.layerMask = lineLayerMask;
+        if (filter.layerMask.value == 0)
+            filter.layerMask = ~0;
         filter.useTriggers = true;
 
         int hitCount = Physics2D.CircleCast(endWorld, radius, dir, filter, _hitsBuf, castDist);

@@ -59,11 +59,6 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -85,11 +80,9 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &8622806231634694521
 MonoBehaviour:
@@ -132,6 +125,7 @@ MonoBehaviour:
   - {x: 4, y: 4}
   lineWidth: 0.3
   material: {fileID: 2100000, guid: a20c76f5eb99a47969f1f4c5a0002406, type: 2}
+  showBlockedOutline: 1
   startFade: 1
   fadeStartLengthCells: 1
   fadeStartAlpha: 0.7
@@ -149,8 +143,21 @@ MonoBehaviour:
   waveSmoothIters: 2
   cornerAmpMul: 0.25
   cornerSharpness: 2
+  dampTailWaveWhileMoving: 1
+  movingTailWaveAmpMul: 0.45
+  movingTailWaveLengthCells: 1.15
   moveOnClick: 1
   moveSpeedCellsPerSec: 6
+  moveSpeedMultiplier: 2
+  tapMaxDuration: 0.2
+  tapMaxMovePx: 12
+  smoothMovement: 1
+  moveAccelerationCellsPerSec2: 28
+  moveDecelerationCellsPerSec2: 36
+  minMoveSpeedRatio: 0.2
+  smoothMoveDistanceCells: 0.9
+  returnAccelerationCellsPerSec2: 42
+  returnDecelerationCellsPerSec2: 48
   moveForever: 0
   extraOutCells: 1
   destroyAfterMove: 1
@@ -158,7 +165,7 @@ MonoBehaviour:
   blockIfAhead: 1
   lineLayerMask:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 64
   probeAheadCells: 0.35
   probeRadiusMul: 0.75
   returnToStartOnBlock: 1

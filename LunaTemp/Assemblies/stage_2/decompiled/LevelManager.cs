@@ -187,7 +187,6 @@ public class LevelManager : Singleton<LevelManager>
 
 	private IEnumerator LoadLevelCR(List<GameObject> list, int idx, LevelMode mode)
 	{
-		Singleton<GameManager>.Instance?.SetLoading(true);
 		ClearCurrentLevel();
 		if (loadDelay > 0f)
 		{
@@ -218,24 +217,14 @@ public class LevelManager : Singleton<LevelManager>
 		{
 			zoom.ForceSetOriginNow();
 		}
-		if (zoom != null)
-		{
-			zoom.SnapToOverviewOf(currentLevelInstance.transform);
-		}
-		if (pan != null)
-		{
-			pan.SyncToCurrentCameraAsOrigin();
-		}
 		Singleton<GameManager>.Instance?.StartLevel();
-		Singleton<GameManager>.Instance?.BringLoadingToFront();
 		if (gameplayLoadingSeconds > 0f)
 		{
 			yield return new WaitForSecondsRealtime(gameplayLoadingSeconds);
 		}
-		Singleton<GameManager>.Instance?.SetLoading(false);
 		if (zoom != null)
 		{
-			yield return zoom.ZoomFromOverviewToGameplayCR();
+			yield return zoom.PlayFullBoardThenGameplayCR(currentLevelInstance.transform);
 		}
 		if (pan != null)
 		{

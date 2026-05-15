@@ -9,11 +9,15 @@ public class CameraZoomController : MonoBehaviour
     [Header("Sizes")]
     [SerializeField] private float paddingWorld = 1.5f;
     [SerializeField] private float gameplaySize = 7f;
+    [SerializeField] private float playOverviewSize = 9f;
+    [SerializeField] private float playCenterSize = 5f;
     [SerializeField] private float overviewMin = 4f;   
     [SerializeField] private float overviewMax = 12f;  
 
 
     [Header("Timing")]
+    [SerializeField] private float overviewDuration = 0.45f;
+    [SerializeField] private float overviewHoldSeconds = 0.15f;
     [SerializeField] private float duration = 1.0f;
     [SerializeField] private AnimationCurve ease = AnimationCurve.EaseInOut(0, 0, 1, 1);
 
@@ -63,8 +67,20 @@ public class CameraZoomController : MonoBehaviour
         if (!cam || levelRoot == null) return;
 
         CaptureOriginIfNeeded();
+        CalculateOverview(levelRoot);
 
+        cam.transform.position = overviewPos;
+        cam.orthographicSize = overviewSize;
+    }
+
+    void CalculateOverview(Transform levelRoot)
+    {
         var b = CalcBounds(levelRoot);
+        CalculateOverview(b);
+    }
+
+    void CalculateOverview(Bounds b)
+    {
         overviewPos = new Vector3(b.center.x, b.center.y, cam.transform.position.z);
 
         float aspect = cam.aspect;
@@ -72,17 +88,15 @@ public class CameraZoomController : MonoBehaviour
         float needHalfW = b.extents.x / Mathf.Max(0.0001f, aspect);
 
         overviewSize = Mathf.Max(needHalfH, needHalfW) + paddingWorld;
+        overviewSize = Mathf.Max(overviewSize, playCenterSize + 0.75f);
         overviewSize = Mathf.Clamp(overviewSize, overviewMin, overviewMax);
-
-        cam.transform.position = overviewPos;
-        cam.orthographicSize = overviewSize;
     }
 
 
     /// <summary>
-    /// Zoom từ overview về gameplay size. Xong có thể tự trả về gốc.
+    /// Zoom từ overview về gameplay size. Có thể giữ camera tại tâm board hoặc trả về gốc.
     /// </summary>
-    public IEnumerator ZoomFromOverviewToGameplayCR(bool returnToOriginAfter = true)
+    public IEnumerator ZoomFromOverviewToGameplayCR(bool returnToOriginAfter = false)
     {
         if (!cam) cam = Camera.main;
         if (!cam) yield break;
@@ -102,8 +116,8 @@ public class CameraZoomController : MonoBehaviour
             float startSize = cam.orthographicSize;
             Vector3 startPos = cam.transform.position;
 
-            float endSize = gameplaySize;
-            Vector3 endPos = startPos; // nếu muốn zoom vào điểm khác thì set tại đây
+            float endSize = playCenterSize;
+            Vector3 endPos = new Vector3(overviewPos.x, overviewPos.y, cam.transform.position.z);
 
             while (t < 1f)
             {
@@ -126,16 +140,212 @@ public class CameraZoomController : MonoBehaviour
         if (returnDelay > 0f)
             yield return new WaitForSecondsRealtime(returnDelay);
 
-        // ===== 3) Luôn return về gốc =====
-        // (bạn muốn "sau khi zoom luôn về gốc", nên bỏ phụ thuộc param)
-        yield return ReturnToOriginCR();
+        if (returnToOriginAfter)
+        {
+            yield return ReturnToOriginCR();
+        }
 
-        // ===== 4) Đồng bộ lại BoardPan theo camera hiện tại (đang ở gốc) =====
         if (pan != null)
         {
             pan.SyncToCurrentCameraAsOrigin();
             pan.Lock(false);
         }
+    }
+
+    public IEnumerator PlayFullBoardThenGameplayCR(Transform levelRoot, bool returnToOriginAfter = false)
+    {
+        if (!cam) cam = Camera.main;
+        if (!cam || levelRoot == null) yield break;
+
+        var pan = cam.GetComponent<BoardPanController>();
+        if (pan != null) pan.Lock(true);
+
+        CaptureOriginIfNeeded();
+        CalculateOverview(levelRoot);
+
+        IsZooming = true;
+
+        float targetOverviewSize = Mathf.Clamp(playOverviewSize, overviewMin, overviewMax);
+        float targetCenterSize = Mathf.Max(0.01f, playCenterSize);
+
+        yield return AnimateCameraCR(
+            cam.transform.position,
+            cam.orthographicSize,
+            overviewPos,
+            targetOverviewSize,
+            overviewDuration
+        );
+
+        if (overviewHoldSeconds > 0f)
+            yield return new WaitForSecondsRealtime(overviewHoldSeconds);
+
+        Vector3 centerPos = new Vector3(overviewPos.x, overviewPos.y, cam.transform.position.z);
+        yield return AnimateCameraCR(
+            cam.transform.position,
+            cam.orthographicSize,
+            centerPos,
+            targetCenterSize,
+            duration
+        );
+
+        IsZooming = false;
+
+        if (returnToOriginAfter)
+        {
+            yield return ReturnToOriginCR();
+        }
+
+        if (pan != null)
+        {
+            pan.SyncToCurrentCameraAsOrigin();
+            pan.Lock(false);
+        }
+    }
+
+    public IEnumerator PlayCurrentSceneBoardCR(bool returnToOriginAfter = false)
+    {
+        if (!cam) cam = Camera.main;
+        if (!cam) yield break;
+
+        Bounds b;
+        if (!TryGetCurrentBoardBounds(out b))
+            yield break;
+
+        var pan = cam.GetComponent<BoardPanController>();
+        if (pan != null) pan.Lock(true);
+
+        CaptureOriginIfNeeded();
+        CalculateOverview(b);
+
+        IsZooming = true;
+
+        float targetOverviewSize = Mathf.Clamp(playOverviewSize, overviewMin, overviewMax);
+        float targetCenterSize = Mathf.Max(0.01f, playCenterSize);
+
+        yield return AnimateCameraCR(
+            cam.transform.position,
+            cam.orthographicSize,
+            overviewPos,
+            targetOverviewSize,
+            overviewDuration
+        );
+
+        if (overviewHoldSeconds > 0f)
+            yield return new WaitForSecondsRealtime(overviewHoldSeconds);
+
+        Vector3 centerPos = new Vector3(overviewPos.x, overviewPos.y, cam.transform.position.z);
+        yield return AnimateCameraCR(
+            cam.transform.position,
+            cam.orthographicSize,
+            centerPos,
+            targetCenterSize,
+            duration
+        );
+
+        IsZooming = false;
+
+        if (returnToOriginAfter)
+        {
+            yield return ReturnToOriginCR();
+        }
+
+        if (pan != null)
+        {
+            pan.SyncToCurrentCameraAsOrigin();
+            pan.Lock(false);
+        }
+    }
+
+    bool TryGetCurrentBoardBounds(out Bounds bounds)
+    {
+        bool hasBounds = false;
+        bounds = new Bounds(Vector3.zero, Vector3.zero);
+
+        GridWavyLineMesh[] lines = FindObjectsOfType<GridWavyLineMesh>();
+        for (int i = 0; i < lines.Length; i++)
+        {
+            GridWavyLineMesh line = lines[i];
+            if (line == null || !line.isActiveAndEnabled) continue;
+
+            EncapsulateBounds(line.GetComponentsInChildren<Renderer>(true), ref bounds, ref hasBounds);
+            EncapsulateBounds(line.GetComponentsInChildren<Collider2D>(true), ref bounds, ref hasBounds);
+
+            if (!hasBounds)
+            {
+                bounds = new Bounds(line.transform.position, Vector3.one);
+                hasBounds = true;
+            }
+        }
+
+        if (hasBounds)
+            return true;
+
+        GridManager grid = FindObjectOfType<GridManager>();
+        if (grid != null)
+        {
+            bounds = CalcBounds(grid.transform);
+            return true;
+        }
+
+        return false;
+    }
+
+    static void EncapsulateBounds(Renderer[] renderers, ref Bounds bounds, ref bool hasBounds)
+    {
+        if (renderers == null) return;
+
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] == null || !renderers[i].enabled) continue;
+            if (!hasBounds)
+            {
+                bounds = renderers[i].bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderers[i].bounds);
+            }
+        }
+    }
+
+    static void EncapsulateBounds(Collider2D[] colliders, ref Bounds bounds, ref bool hasBounds)
+    {
+        if (colliders == null) return;
+
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (colliders[i] == null || !colliders[i].enabled) continue;
+            if (!hasBounds)
+            {
+                bounds = colliders[i].bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(colliders[i].bounds);
+            }
+        }
+    }
+
+    IEnumerator AnimateCameraCR(Vector3 startPos, float startSize, Vector3 endPos, float endSize, float seconds)
+    {
+        float t = 0f;
+        float safeSeconds = Mathf.Max(0.01f, seconds);
+
+        while (t < 1f)
+        {
+            t += Time.unscaledDeltaTime / safeSeconds;
+            float k = ease.Evaluate(Mathf.Clamp01(t));
+
+            cam.orthographicSize = Mathf.Lerp(startSize, endSize, k);
+            cam.transform.position = Vector3.Lerp(startPos, endPos, k);
+
+            yield return null;
+        }
+
+        cam.orthographicSize = endSize;
+        cam.transform.position = endPos;
     }
 
 
@@ -211,10 +421,9 @@ public class CameraZoomController : MonoBehaviour
     }
 
     // Helper nếu bạn muốn gọi kiểu "PlayZoom(levelRoot)"
-    public void PlayZoomSequence(Transform levelRoot, bool returnToOriginAfter = true)
+    public void PlayZoomSequence(Transform levelRoot, bool returnToOriginAfter = false)
     {
         if (zoomCR != null) StopCoroutine(zoomCR);
-        SnapToOverviewOf(levelRoot);
-        zoomCR = StartCoroutine(ZoomFromOverviewToGameplayCR(returnToOriginAfter));
+        zoomCR = StartCoroutine(PlayFullBoardThenGameplayCR(levelRoot, returnToOriginAfter));
     }
 }

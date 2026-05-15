@@ -162,7 +162,7 @@ public class LevelManager : Singleton<LevelManager>
 
     private IEnumerator LoadLevelCR(List<GameObject> list, int idx, LevelMode mode)
     {
-        GameManager.Instance?.SetLoading(true);
+        // GameManager.Instance?.SetLoading(true);
 
         ClearCurrentLevel();
         if (loadDelay > 0f) yield return new WaitForSecondsRealtime(loadDelay);
@@ -188,22 +188,16 @@ public class LevelManager : Singleton<LevelManager>
         // ===== (2) CHỤP ORIGIN MỚI CHO ZOOM CONTROLLER =====
         if (zoom != null) zoom.ForceSetOriginNow();
 
-        // ===== (3) SNAP OVERVIEW THEO BOUNDS LEVEL =====
-        if (zoom != null) zoom.SnapToOverviewOf(currentLevelInstance.transform);
-
-        // đồng bộ pan theo overview (tránh target cũ)
-        if (pan != null) pan.SyncToCurrentCameraAsOrigin(true);
-
         GameManager.Instance?.StartLevel();
-        GameManager.Instance?.BringLoadingToFront();
+        // GameManager.Instance?.BringLoadingToFront();
 
         if (gameplayLoadingSeconds > 0f)
             yield return new WaitForSecondsRealtime(gameplayLoadingSeconds);
 
-        GameManager.Instance?.SetLoading(false);
+        // GameManager.Instance?.SetLoading(false);
 
         if (zoom != null)
-            yield return zoom.ZoomFromOverviewToGameplayCR(returnToOriginAfter: true);
+            yield return zoom.PlayFullBoardThenGameplayCR(currentLevelInstance.transform, returnToOriginAfter: false);
 
         if (pan != null)
         {

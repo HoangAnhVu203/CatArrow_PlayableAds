@@ -7,7 +7,6 @@ public class UIBoot : MonoBehaviour
 	{
 		if (Singleton<GameManager>.Instance != null && !Singleton<GameManager>.Instance.IsBootTutorialDone())
 		{
-			Singleton<GameManager>.Instance.SetLoading(true);
 			Singleton<GameManager>.Instance.SetBootTutorial(true);
 			Singleton<LevelManager>.Instance.LoadBootLevel0();
 			yield return null;

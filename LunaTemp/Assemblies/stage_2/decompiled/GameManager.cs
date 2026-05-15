@@ -18,8 +18,6 @@ public class GameManager : Singleton<GameManager>
 	[SerializeField]
 	private int maxHeart = 3;
 
-	private PanelLoading loadingPanel;
-
 	private int currentHeart;
 
 	private int movingLineCount = 0;
@@ -88,22 +86,6 @@ public class GameManager : Singleton<GameManager>
 
 	public event Action OnEraseConsumed;
 
-	public void SetLoading(bool v)
-	{
-		IsLoadingLevel = v;
-		if (v)
-		{
-			loadingPanel = Singleton<UIManager>.Instance.OpenUI<PanelLoading>();
-			BringLoadingToFront();
-			StartCoroutine(BringLoadingToFrontEndOfFrame());
-		}
-		else
-		{
-			Singleton<UIManager>.Instance.CloseUIDirectly<PanelLoading>();
-			loadingPanel = null;
-		}
-	}
-
 	private void Awake()
 	{
 		if (Singleton<GameManager>.Instance != null && Singleton<GameManager>.Instance != this)
@@ -118,8 +100,7 @@ public class GameManager : Singleton<GameManager>
 
 	private void Start()
 	{
-		Singleton<UIManager>.Instance.OpenUI<PanelLoading>();
-		StartCoroutine(OffPanel());
+		StartCoroutine(PlayInitialCameraZoomCR());
 	}
 
 	public bool IsBootTutorialDone()
@@ -137,6 +118,16 @@ public class GameManager : Singleton<GameManager>
 	{
 		yield return new WaitForSeconds(5f);
 		Singleton<UIManager>.Instance.CloseUIDirectly<PanelLoading>();
+	}
+
+	private IEnumerator PlayInitialCameraZoomCR()
+	{
+		yield return null;
+		CameraZoomController camZoom = ((Camera.main != null) ? Camera.main.GetComponent<CameraZoomController>() : null);
+		if (camZoom != null)
+		{
+			yield return camZoom.PlayCurrentSceneBoardCR();
+		}
 	}
 
 	public void SetBootTutorial(bool on)
@@ -194,7 +185,6 @@ public class GameManager : Singleton<GameManager>
 		{
 			Singleton<UIManager>.Instance.OpenUI<PanelGamePlay>();
 		}
-		(Camera.main?.GetComponent<CameraZoomController>())?.ZoomFromOverviewToGameplayCR();
 		Debug.Log("[GameState] GamePlay");
 	}
 
@@ -241,24 +231,8 @@ public class GameManager : Singleton<GameManager>
 
 	public void LoseHeart()
 	{
-		if (currentState != 0 || IsRevivePromptOpen)
-		{
-			return;
-		}
-		currentHeart = Mathf.Max(0, currentHeart - 1);
+		currentHeart = Mathf.Max(maxHeart, currentHeart);
 		this.OnHeartChanged?.Invoke(currentHeart, maxHeart);
-		Debug.Log($"Heart left: {currentHeart}");
-		if (currentHeart <= 0)
-		{
-			if (CanOfferRevive())
-			{
-				OpenRevivePanel();
-			}
-			else if (currentHeart <= 0)
-			{
-				ChangeState(GameState.Fail);
-			}
-		}
 	}
 
 	public void AcceptRevive()
@@ -299,7 +273,7 @@ public class GameManager : Singleton<GameManager>
 	public void UnregisterLine()
 	{
 		activeLineCount = Mathf.Max(0, activeLineCount - 1);
-		if (!winTriggered && !IsLoadingLevel && currentState == GameState.GamePlay && currentHeart > 0 && activeLineCount == 0)
+		if (!winTriggered && !IsLoadingLevel && currentState == GameState.GamePlay && activeLineCount == 0)
 		{
 			winTriggered = true;
 			ChangeState(GameState.Win);
@@ -370,22 +344,8 @@ public class GameManager : Singleton<GameManager>
 		returnHomeCR = null;
 	}
 
-	public void BringLoadingToFront()
-	{
-		if (!(loadingPanel == null))
-		{
-			loadingPanel.transform.SetAsLastSibling();
-			Canvas c = loadingPanel.GetComponent<Canvas>();
-			if (c != null && c.overrideSorting)
-			{
-				c.sortingOrder = 9999;
-			}
-		}
-	}
-
 	private IEnumerator ReturnHomeAfterTutorialCR()
 	{
-		SetLoading(true);
 		CloseRevivePanel();
 		Singleton<UIManager>.Instance.CloseUIDirectly<PanelWin>();
 		Singleton<UIManager>.Instance.CloseUIDirectly<PanelFail>();
@@ -410,7 +370,6 @@ public class GameManager : Singleton<GameManager>
 			tab.RefreshAfterUIOpened();
 		}
 		Singleton<UIManager>.Instance.CloseUIDirectly<PanelCalendar>();
-		SetLoading(false);
 	}
 
 	private IEnumerator WaitWin()
@@ -492,7 +451,7 @@ public class GameManager : Singleton<GameManager>
 
 	public void NotifyLineStartMove(GridWavyLineMesh line)
 	{
-		if (currentState == GameState.GamePlay && !IsLoadingLevel && !winTriggered && currentHeart > 0)
+		if (currentState == GameState.GamePlay && !IsLoadingLevel && !winTriggered)
 		{
 			if (line != null)
 			{
@@ -516,7 +475,6 @@ public class GameManager : Singleton<GameManager>
 	private IEnumerator BringLoadingToFrontEndOfFrame()
 	{
 		yield return null;
-		BringLoadingToFront();
 	}
 
 	private void ReturnHomeFromDailyImmediate()
